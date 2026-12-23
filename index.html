@@ -37,7 +37,6 @@
 
     .shell { max-width: 1180px; margin: auto; padding: 0 22px; }
 
-    /* Top bar */
     .top {
       background: var(--navy);
       color: white;
@@ -121,7 +120,6 @@
     .btn.danger { background: #c0392b; }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
 
-    /* Hero */
     .hero {
       background: linear-gradient(120deg, #101b2b, #1c3858);
       color: white;
@@ -165,7 +163,6 @@
       padding: 8px 10px;
     }
 
-    /* Main */
     .main { padding: 28px 0 70px; }
     .section-head {
       display: flex;
@@ -195,7 +192,6 @@
       .mobile-nav { display: flex !important; }
     }
 
-    /* Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -224,7 +220,6 @@
     .badge.green { background: var(--greenbg); color: var(--green); }
     .badge.amber { background: var(--amberbg); color: var(--amber); }
 
-    /* Forms */
     .formgrid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -260,7 +255,6 @@
       margin-top: 10px;
     }
 
-    /* Work feed */
     #workFeed { max-width: 680px; margin: auto; display: grid; gap: 20px; }
     .work-post {
       background: white;
@@ -293,7 +287,6 @@
       object-fit: cover;
     }
 
-    /* Toast */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -310,7 +303,6 @@
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* Mobile bottom nav */
     .mobile-nav {
       display: none;
       position: fixed;
@@ -412,7 +404,6 @@
   </section>
 
   <main class="main shell">
-    <!-- EXPLORE -->
     <section class="content active" id="explore">
       <div class="section-head">
         <div>
@@ -426,7 +417,6 @@
       </div>
     </section>
 
-    <!-- RECENT WORK -->
     <section class="content" id="recent">
       <div class="section-head">
         <div>
@@ -437,7 +427,6 @@
       <div id="workFeed"><div class="empty">Loading feed…</div></div>
     </section>
 
-    <!-- BOOKING -->
     <section class="content" id="booking">
       <div class="section-head">
         <div>
@@ -516,12 +505,11 @@
             <li>Both of you confirm completion</li>
             <li>Detailer gets paid (minus 3% platform fee)</li>
           </ol>
-          <p class="muted">24-hour cancellation window applies. See our Cancellation Policy for details.</p>
+          <p class="muted">You can cancel any time before the detailer marks the job complete. The $2.99 service fee is non-refundable.</p>
         </div>
       </div>
     </section>
 
-    <!-- APPLY -->
     <section class="content" id="apply">
       <div class="section-head">
         <div>
@@ -575,7 +563,6 @@
       </div>
     </section>
 
-    <!-- PORTAL (detailer + customer) -->
     <section class="content" id="portal">
       <div class="section-head">
         <div>
@@ -629,7 +616,6 @@
 
   <div id="toast"></div>
 
-  <!-- Stripe.js -->
   <script src="https://js.stripe.com/v3/"></script>
   <script type="module">
     import {
@@ -638,7 +624,6 @@
       requestRefund, startConnectOnboarding, uploadWorkPhotos, publishWorkPost
     } from './supabase-client.js';
 
-    // ---------- Pricing (fallback / display) ----------
     const pricing = {
       'Sedan': { basic: 49, full: 149, interior: 119, exterior: 89, premium: 249 },
       'Coupe': { basic: 49, full: 139, interior: 109, exterior: 89, premium: 229 },
@@ -655,7 +640,6 @@
     let selectedDetailer = null;
     let activeFilter = 'All';
 
-    // ---------- UI helpers ----------
     window.toast = function(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -684,7 +668,6 @@
       document.getElementById('totalPrice').textContent = money(price + 2.99);
     };
 
-    // ---------- Auth state ----------
     async function refreshAuth() {
       currentUser = await getCurrentUser();
       currentProfile = currentUser ? await getProfile() : null;
@@ -703,7 +686,6 @@
 
     db.auth.onAuthStateChange(() => refreshAuth());
 
-    // ---------- Detailers ----------
     async function loadDetailers() {
       try {
         detailers = await loadApprovedDetailers();
@@ -734,7 +716,7 @@
       if (activeFilter !== 'All') {
         list = list.filter(d => {
           const menu = d.menu || [];
-          return menu.some(m => m.vehicle === activeFilter) || true; // show all until menu is rich
+          return menu.some(m => m.vehicle === activeFilter) || true;
         });
       }
       if (!list.length) {
@@ -773,7 +755,6 @@
     window.searchByZip = function() {
       const zip = document.getElementById('zipSearch').value.trim();
       if (!zip) return toast('Enter a ZIP code');
-      // Simple client filter for now
       const filtered = detailers.filter(d =>
         (d.base_zip || '').startsWith(zip.slice(0, 3)) ||
         (d.area_description || '').toLowerCase().includes(zip.toLowerCase())
@@ -788,98 +769,95 @@
       }
     };
 
-    // ---------- Checkout ----------
-   window.startCheckout = async function() {
-  if (!currentUser) {
-    toast('Please sign in first');
-    window.location.href = 'account.html';
-    return;
-  }
-  if (!selectedDetailer) {
-    toast('Pick a detailer from Explore first');
-    go('explore');
-    return;
-  }
-  const vehicle = document.getElementById('vehicleType').value;
-  const pkg = document.getElementById('package').value;
-  const servicePrice = pricing[vehicle]?.[pkg] ?? 149;
-  const date = document.getElementById('appointmentDate').value;
-  const time = document.getElementById('appointmentTime').value;
-  const address = document.getElementById('serviceAddress').value.trim();
-  if (!date || !address) {
-    toast('Date and address are required');
-    return;
-  }
-  const appointment_start = new Date(`${date}T${time}:00`).toISOString();
+    window.startCheckout = async function() {
+      if (!currentUser) {
+        toast('Please sign in first');
+        window.location.href = 'account.html';
+        return;
+      }
+      if (!selectedDetailer) {
+        toast('Pick a detailer from Explore first');
+        go('explore');
+        return;
+      }
+      const vehicle = document.getElementById('vehicleType').value;
+      const pkg = document.getElementById('package').value;
+      const servicePrice = pricing[vehicle]?.[pkg] ?? 149;
+      const date = document.getElementById('appointmentDate').value;
+      const time = document.getElementById('appointmentTime').value;
+      const address = document.getElementById('serviceAddress').value.trim();
+      if (!date || !address) {
+        toast('Date and address are required');
+        return;
+      }
+      const appointment_start = new Date(`${date}T${time}:00`).toISOString();
 
-  const btn = document.getElementById('checkoutBtn');
-  btn.disabled = true;
-  btn.textContent = 'Creating checkout…';
-  try {
-    const result = await createCheckout({
-      detailer_id: selectedDetailer.id,
-      vehicle_type: vehicle,
-      vehicle_desc: document.getElementById('vehicleDesc').value || vehicle,
-      package: pkg,
-      service_price: servicePrice,
-      appointment_start,
-      service_address: address,
-      customer_notes: document.getElementById('customerNotes').value
-    });
+      const btn = document.getElementById('checkoutBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating checkout…';
+      try {
+        const result = await createCheckout({
+          detailer_id: selectedDetailer.id,
+          vehicle_type: vehicle,
+          vehicle_desc: document.getElementById('vehicleDesc').value || vehicle,
+          package: pkg,
+          service_price: servicePrice,
+          appointment_start,
+          service_address: address,
+          customer_notes: document.getElementById('customerNotes').value
+        });
 
-    await showStripePayment(result.clientSecret, result.totalAmount, result.publicId);
-  } catch (e) {
-    toast(e.message || 'Checkout failed');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Continue to payment';
-  }
-};
+        await showStripePayment(result.clientSecret, result.totalAmount, result.publicId);
+      } catch (e) {
+        toast(e.message || 'Checkout failed');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continue to payment';
+      }
+    };
 
-async function showStripePayment(clientSecret, totalAmount, publicId) {
-  // Create a payment section on the booking page
-  const bookingSection = document.getElementById('booking');
-  let paymentBox = document.getElementById('stripe-payment-box');
-  if (!paymentBox) {
-    paymentBox = document.createElement('div');
-    paymentBox.id = 'stripe-payment-box';
-    paymentBox.className = 'panel';
-    paymentBox.style.marginTop = '18px';
-    bookingSection.querySelector('.layout').appendChild(paymentBox);
-  }
+    async function showStripePayment(clientSecret, totalAmount, publicId) {
+      const bookingSection = document.getElementById('booking');
+      let paymentBox = document.getElementById('stripe-payment-box');
+      if (!paymentBox) {
+        paymentBox = document.createElement('div');
+        paymentBox.id = 'stripe-payment-box';
+        paymentBox.className = 'panel';
+        paymentBox.style.marginTop = '18px';
+        bookingSection.querySelector('.layout').appendChild(paymentBox);
+      }
 
-  paymentBox.innerHTML = `
-    <h3 style="margin-top:0">Complete payment</h3>
-    <p>Booking <strong>${publicId}</strong></p>
-    <p>Total: <strong>${money(totalAmount)}</strong></p>
-    <div id="payment-element" style="margin:16px 0"></div>
-    <button id="pay-button" class="btn" style="width:100%">Pay ${money(totalAmount)}</button>
-    <p id="payment-message" style="color:#c0392b;margin-top:10px"></p>
-  `;
+      paymentBox.innerHTML = `
+        <h3 style="margin-top:0">Complete payment</h3>
+        <p>Booking <strong>${publicId}</strong></p>
+        <p>Total: <strong>${money(totalAmount)}</strong></p>
+        <div id="payment-element" style="margin:16px 0"></div>
+        <button id="pay-button" class="btn" style="width:100%">Pay ${money(totalAmount)}</button>
+        <p id="payment-message" style="color:#c0392b;margin-top:10px"></p>
+      `;
 
-  // Replace with your real Stripe test publishable key
-  const stripe = Stripe('pk_test_51Upuhh01hDgciMUA0YcGs2k8QT4f08v6FXbqJ7yDDGYpX55U45z3uEmjWGd4lQNP4QYLnjib8HTBY3yKg0DMeiCB008ylpgHKI');
-  const elements = stripe.elements({ clientSecret });
-  const paymentElement = elements.create('payment');
-  paymentElement.mount('#payment-element');
+      // REPLACE WITH YOUR REAL STRIPE TEST PUBLISHABLE KEY
+      const stripe = Stripe('pk_test_51Upuhh01hDgciMUA0YcGs2k8QT4f08v6FXbqJ7yDDGYpX55U45z3uEmjWGd4lQNP4QYLnjib8HTBY3yKg0DMeiCB008ylpgHKI');
+      const elements = stripe.elements({ clientSecret });
+      const paymentElement = elements.create('payment');
+      paymentElement.mount('#payment-element');
 
-  document.getElementById('pay-button').onclick = async () => {
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: 'https://detailershub.netlify.app',
-      },
-    });
-    if (error) {
-      document.getElementById('payment-message').textContent = error.message;
+      document.getElementById('pay-button').onclick = async () => {
+        const { error } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: 'https://detailershub.netlify.app',
+          },
+        });
+        if (error) {
+          document.getElementById('payment-message').textContent = error.message;
+        }
+      };
+
+      toast('Enter your card details below');
+      paymentBox.scrollIntoView({ behavior: 'smooth' });
     }
-  };
 
-  toast('Enter your card details below');
-  paymentBox.scrollIntoView({ behavior: 'smooth' });
-}
-
-    // ---------- Work feed ----------
     async function renderWorkFeed() {
       const feed = document.getElementById('workFeed');
       try {
@@ -912,7 +890,6 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
       }
     }
 
-    // ---------- Apply ----------
     window.submitApply = async function(e) {
       e.preventDefault();
       if (!currentUser) {
@@ -935,7 +912,6 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
       }
     };
 
-    // ---------- Portal ----------
     async function renderPortal() {
       if (!currentUser) {
         document.getElementById('myBookings').innerHTML =
@@ -956,7 +932,11 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
           document.getElementById('myBookings').innerHTML = `<div class="empty">No bookings yet.</div>`;
           return;
         }
-        document.getElementById('myBookings').innerHTML = bookings.map(b => `
+        document.getElementById('myBookings').innerHTML = bookings.map(b => {
+          const detailerDone = b.detailer_confirmed || b.status === 'completed';
+          const canCancel = !detailerDone && ['paid', 'confirmed', 'pending_payment'].includes(b.status);
+
+          return `
           <div style="border-bottom:1px solid var(--line);padding:14px 0">
             <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div>
@@ -970,13 +950,14 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
                 ${['paid','confirmed','in_progress'].includes(b.status) ? `
                   <button class="btn secondary" onclick="doConfirm('${b.id}','customer')">Confirm complete</button>
                 ` : ''}
-                ${['paid','confirmed'].includes(b.status) ? `
-                  <button class="btn danger" onclick="doRefund('${b.id}')">Request refund</button>
+                ${canCancel ? `
+                  <button class="btn danger" onclick="doRefund('${b.id}')">Cancel & refund</button>
                 ` : ''}
               </div>
             </div>
           </div>
-        `).join('');
+          `;
+        }).join('');
       } catch (e) {
         document.getElementById('myBookings').innerHTML = `<div class="empty">${e.message}</div>`;
       }
@@ -993,10 +974,22 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
     };
 
     window.doRefund = async function(bookingId) {
-      if (!confirm('Request a refund for this booking?')) return;
+      const bookings = await loadMyBookings();
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) {
+        toast('Booking not found');
+        return;
+      }
+
+      const total = Number(booking.total_amount) || 0;
+      const refundAmount = Math.max(0, total - 2.99);
+      const message = `Cancel this booking?\n\nYou will be refunded $${refundAmount.toFixed(2)}.\nThe $2.99 service fee is non-refundable.`;
+
+      if (!confirm(message)) return;
+
       try {
-        await requestRefund(bookingId, 'Customer requested');
-        toast('Refund submitted');
+        await requestRefund(bookingId, 'Customer cancelled');
+        toast(`Refund of $${refundAmount.toFixed(2)} submitted`);
         renderPortal();
       } catch (e) {
         toast(e.message);
@@ -1018,7 +1011,6 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
         toast('Only approved detailers can publish');
         return;
       }
-      // Find the detailer row for this user
       const mine = detailers.find(d => d.user_id === currentUser.id);
       if (!mine) {
         toast('Detailer profile not found');
@@ -1056,12 +1048,11 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Init ----------
     updateQuote();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     document.getElementById('appointmentDate').value = tomorrow.toISOString().slice(0, 10);
     refreshAuth().then(loadDetailers);
   </script>
-<script src="https://js.stripe.com/v3/"></script></body>
+</body>
 </html>
