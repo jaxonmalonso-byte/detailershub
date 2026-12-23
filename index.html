@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <title>DetailersHub — Mobile Detailing Marketplace</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --navy: #101b2b;
+      --navy2: #192a40;
+      --blue: #2879e8;
+      --blue2: #eaf2ff;
+      --ink: #172235;
+      --muted: #69778a;
+      --line: #e5eaf0;
+      --bg: #f5f7fa;
+      --green: #12805c;
+      --greenbg: #e8f7f0;
+      --amber: #a56808;
+      --amberbg: #fff5df;
+      --white: #fff;
+      --shadow: 0 12px 35px rgba(19,36,58,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    a { color: var(--blue); }
+
+    .shell { max-width: 1180px; margin: auto; padding: 0 22px; }
+
+    /* Top bar */
+    .top {
+      background: var(--navy);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 20px #0b172633;
+    }
+    .topin {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 850;
+      font-size: 21px;
+      letter-spacing: -.5px;
+      color: white;
+      text-decoration: none;
+    }
+    .logo {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #c8d3e1;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-weight: 650;
+    }
+    .nav button.active, .nav button:hover {
+      background: #ffffff18;
+      color: white;
+    }
+    .topright { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      border: 1px solid #ffffff35;
+      padding: 5px 9px;
+      border-radius: 20px;
+      color: #cfe0f8;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--blue);
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.secondary {
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn.ghost {
+      background: transparent;
+      color: #c8d3e1;
+      border: 1px solid #ffffff35;
+    }
+    .btn.danger { background: #c0392b; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(120deg, #101b2b, #1c3858);
+      color: white;
+      padding: 48px 0 42px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      color: #9ec5ff;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: .14em;
+      font-weight: 850;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -1.6px;
+      margin: 12px 0;
+    }
+    .hero p { color: #c4d0df; max-width: 540px; font-size: 17px; }
+    .searchbox {
+      background: white;
+      color: var(--ink);
+      border-radius: 15px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .searchbox input {
+      border: 0;
+      outline: 0;
+      min-width: 0;
+      padding: 8px 10px;
+    }
+
+    /* Main */
+    .main { padding: 28px 0 70px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 15px;
+      margin: 0 0 18px;
+    }
+    .section-head h2 { margin: 0; font-size: 24px; letter-spacing: -.4px; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 860px) {
+      .hero-grid, .layout { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .mobile-nav { display: flex !important; }
+    }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card h3 { margin: 0; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: var(--blue2);
+      color: var(--blue);
+    }
+    .badge.green { background: var(--greenbg); color: var(--green); }
+    .badge.amber { background: var(--amberbg); color: var(--amber); }
+
+    /* Forms */
+    .formgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: white;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    .quote {
+      background: var(--blue2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .quote .line {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+    }
+    .quote .total {
+      font-weight: 800;
+      font-size: 18px;
+      border-top: 1px solid #c5d8f5;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    /* Work feed */
+    #workFeed { max-width: 680px; margin: auto; display: grid; gap: 20px; }
+    .work-post {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .work-top, .work-bottom { padding: 16px; }
+    .work-top { display: flex; align-items: center; gap: 12px; }
+    .work-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--blue2);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .work-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .work-photos {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      background: #edf2f7;
+    }
+    .work-photos img {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--navy);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform .25s ease;
+      max-width: 90vw;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Mobile bottom nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-top: 1px solid var(--line);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+      justify-content: space-around;
+    }
+    .mobile-nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+    }
+    .mobile-nav button.active { color: var(--blue); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 22px; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    .content { display: none; }
+    .content.active { display: block; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filters button {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .filters button.active {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="shell topin">
+      <a class="brand" href="#" onclick="go('explore'); return false;">
+        <div class="logo">D</div>
+        DetailersHub
+      </a>
+      <nav class="nav" id="desktopNav">
+        <button data-tab="explore" class="active" onclick="go('explore')">Explore</button>
+        <button data-tab="recent" onclick="go('recent')">Recent Work</button>
+        <button data-tab="booking" onclick="go('booking')">Book</button>
+        <button data-tab="apply" onclick="go('apply')">Become a Detailer</button>
+        <button data-tab="portal" id="portalBtn" hidden onclick="go('portal')">My Portal</button>
+      </nav>
+      <div class="topright">
+        <span class="pill" id="authPill">Guest</span>
+        <a class="btn ghost" href="account.html" id="authLink">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="shell hero-grid">
+      <div>
+        <div class="eyebrow">Mobile detailing marketplace</div>
+        <h1>Professional detailing, booked in minutes</h1>
+        <p>Find trusted local detailers, book online, and pay securely. DetailersHub handles the marketplace so you can focus on the shine.</p>
+        <div class="searchbox">
+          <input id="zipSearch" placeholder="Enter your ZIP code" maxlength="10">
+          <button class="btn" onclick="searchByZip()">Find detailers</button>
+        </div>
+      </div>
+      <div style="min-height:200px;border-radius:22px;background:radial-gradient(circle at 70% 25%,#396b9b,#1b304a 60%,#142235);display:grid;place-items:center;font-size:80px;">🚗</div>
+    </div>
+  </section>
+
+  <main class="main shell">
+    <!-- EXPLORE -->
+    <section class="content active" id="explore">
+      <div class="section-head">
+        <div>
+          <h2>Detailers near you</h2>
+          <p class="sub">Choose a pro and book directly</p>
+        </div>
+      </div>
+      <div class="filters" id="vehicleFilters"></div>
+      <div class="grid" id="detailerGrid">
+        <div class="empty">Loading detailers…</div>
+      </div>
+    </section>
+
+    <!-- RECENT WORK -->
+    <section class="content" id="recent">
+      <div class="section-head">
+        <div>
+          <h2>Recent finished work</h2>
+          <p class="sub">Real results from DetailersHub pros</p>
+        </div>
+      </div>
+      <div id="workFeed"><div class="empty">Loading feed…</div></div>
+    </section>
+
+    <!-- BOOKING -->
+    <section class="content" id="booking">
+      <div class="section-head">
+        <div>
+          <h2>Book a detail</h2>
+          <p class="sub" id="bookingSub">Select your vehicle and appointment</p>
+        </div>
+      </div>
+      <div class="layout">
+        <div class="panel">
+          <div class="formgrid">
+            <div class="field">
+              <label>Vehicle type</label>
+              <select id="vehicleType" onchange="updateQuote()">
+                <option>Sedan</option>
+                <option>Coupe</option>
+                <option>Pickup truck</option>
+                <option>SUV</option>
+                <option>Semi truck</option>
+                <option>Boat</option>
+                <option>RV</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Package</label>
+              <select id="package" onchange="updateQuote()">
+                <option value="basic">Basic wash</option>
+                <option value="full" selected>Full detail</option>
+                <option value="interior">Interior detail</option>
+                <option value="exterior">Exterior detail</option>
+                <option value="premium">Premium detail</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Vehicle details</label>
+              <input id="vehicleDesc" placeholder="e.g. 2022 Ford F-150">
+            </div>
+            <div class="field">
+              <label>Preferred date</label>
+              <input id="appointmentDate" type="date">
+            </div>
+            <div class="field">
+              <label>Preferred time</label>
+              <select id="appointmentTime">
+                <option value="09:00">Morning · 9 AM</option>
+                <option value="11:00">Midday · 11 AM</option>
+                <option value="14:00">Afternoon · 2 PM</option>
+                <option value="16:00">Late afternoon · 4 PM</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Service address</label>
+              <input id="serviceAddress" placeholder="Street address, city, ZIP">
+            </div>
+            <div class="field full">
+              <label>Notes for the detailer (optional)</label>
+              <input id="customerNotes" placeholder="Access instructions, special requests">
+            </div>
+          </div>
+          <div class="quote">
+            <div class="line"><span id="quoteLabel">Sedan · Full detail</span><strong id="servicePrice">$149.00</strong></div>
+            <div class="line"><span>DetailersHub service fee</span><strong>$2.99</strong></div>
+            <div class="line total"><span>Total due at checkout</span><span id="totalPrice">$151.99</span></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="checkoutBtn" onclick="startCheckout()">Continue to payment</button>
+            <button class="btn secondary" onclick="go('explore')">Choose a different detailer</button>
+          </div>
+          <p class="muted" style="margin-top:12px" id="selectedDetailerLabel">No detailer selected yet — pick one from Explore first.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">How it works</h3>
+          <ol style="padding-left:18px;color:var(--muted);line-height:1.7">
+            <li>Choose a detailer and package</li>
+            <li>Pay securely (held until the job is done)</li>
+            <li>Detailer comes to you</li>
+            <li>Both of you confirm completion</li>
+            <li>Detailer gets paid (minus 3% platform fee)</li>
+          </ol>
+          <p class="muted">24-hour cancellation window applies. See our Cancellation Policy for details.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLY -->
+    <section class="content" id="apply">
+      <div class="section-head">
+        <div>
+          <h2>Become a Detailer</h2>
+          <p class="sub">Join the marketplace and get jobs in your area</p>
+        </div>
+      </div>
+      <div class="panel" style="max-width:640px">
+        <form id="applyForm" onsubmit="submitApply(event)">
+          <div class="formgrid">
+            <div class="field full">
+              <label>Business name</label>
+              <input name="business_name" required placeholder="Your detailing business">
+            </div>
+            <div class="field">
+              <label>Your name</label>
+              <input name="contact_name" required>
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input name="phone" required type="tel">
+            </div>
+            <div class="field">
+              <label>Base ZIP code</label>
+              <input name="base_zip" required maxlength="10">
+            </div>
+            <div class="field">
+              <label>Service radius (miles)</label>
+              <input name="radius_miles" type="number" value="25" min="5" max="100">
+            </div>
+            <div class="field full">
+              <label>Service area description</label>
+              <input name="area_description" placeholder="e.g. Miami-Dade and Broward">
+            </div>
+            <div class="field full">
+              <label>Experience / bio</label>
+              <textarea name="experience" rows="3" placeholder="Years of experience, specialties…"></textarea>
+            </div>
+            <div class="field full">
+              <label>Insurance info</label>
+              <input name="insurance_info" placeholder="Carrier and policy type">
+            </div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:flex-start;margin:16px 0;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)">
+            <input type="checkbox" required style="margin-top:3px">
+            I agree to the Detailer Agreement and Terms of Service.
+          </label>
+          <button class="btn" type="submit">Submit application</button>
+        </form>
+        <p class="muted" id="applyStatus" style="margin-top:12px"></p>
+      </div>
+    </section>
+
+    <!-- PORTAL (detailer + customer) -->
+    <section class="content" id="portal">
+      <div class="section-head">
+        <div>
+          <h2>My Portal</h2>
+          <p class="sub">Your bookings and account tools</p>
+        </div>
+      </div>
+      <div class="stats" id="portalStats">
+        <div class="stat"><strong id="statBookings">–</strong><span>Bookings</span></div>
+        <div class="stat"><strong id="statPending">–</strong><span>Awaiting confirm</span></div>
+        <div class="stat"><strong id="statRole">–</strong><span>Role</span></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Your bookings</h3>
+        <div id="myBookings"><div class="empty">Sign in to see bookings</div></div>
+      </div>
+      <div class="panel" style="margin-top:18px" id="detailerTools" hidden>
+        <h3 style="margin-top:0">Detailer tools</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn secondary" onclick="startStripeOnboarding()">Connect Stripe (payouts)</button>
+          <button class="btn secondary" onclick="document.getElementById('publishForm').hidden=false">Publish finished work</button>
+        </div>
+        <form id="publishForm" hidden onsubmit="publishFinishedWork(event)">
+          <div class="formgrid">
+            <div class="field full">
+              <label>Caption (optional)</label>
+              <input id="workCaption" maxlength="500" placeholder="Describe the results. No customer info.">
+            </div>
+            <div class="field full">
+              <label>Photos (1–6)</label>
+              <input id="workPhotos" type="file" accept="image/*" multiple required>
+            </div>
+          </div>
+          <label style="display:flex;gap:8px;margin:12px 0;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500">
+            <input type="checkbox" id="workConsent" required>
+            I have permission to publish these photos and removed identifying details.
+          </label>
+          <button class="btn" type="submit">Publish to Recent Work</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <button data-tab="explore" class="active" onclick="go('explore')">Explore</button>
+    <button data-tab="recent" onclick="go('recent')">Work</button>
+    <button data-tab="booking" onclick="go('booking')">Book</button>
+    <button data-tab="apply" onclick="go('apply')">Apply</button>
+    <button data-tab="portal" onclick="go('portal')">Portal</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <script type="module">
+    import {
+      db, getCurrentUser, getProfile, loadApprovedDetailers, loadWorkFeed,
+      submitApplication, loadMyBookings, createCheckout, confirmJob,
+      requestRefund, startConnectOnboarding, uploadWorkPhotos, publishWorkPost
+    } from './supabase-client.js';
+
+    // ---------- Pricing (fallback / display) ----------
+    const pricing = {
+      'Sedan': { basic: 49, full: 149, interior: 119, exterior: 89, premium: 249 },
+      'Coupe': { basic: 49, full: 139, interior: 109, exterior: 89, premium: 229 },
+      'Pickup truck': { basic: 69, full: 189, interior: 149, exterior: 119, premium: 299 },
+      'SUV': { basic: 69, full: 199, interior: 159, exterior: 129, premium: 319 },
+      'Semi truck': { basic: 149, full: 399, interior: 299, exterior: 249, premium: 599 },
+      'Boat': { basic: 99, full: 299, interior: 199, exterior: 229, premium: 499 },
+      'RV': { basic: 199, full: 499, interior: 299, exterior: 349, premium: 699 }
+    };
+
+    let currentUser = null;
+    let currentProfile = null;
+    let detailers = [];
+    let selectedDetailer = null;
+    let activeFilter = 'All';
+
+    // ---------- UI helpers ----------
+    window.toast = function(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    };
+
+    window.go = function(tab) {
+      document.querySelectorAll('.content').forEach(c => c.classList.toggle('active', c.id === tab));
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('hero').hidden = tab !== 'explore';
+      if (tab === 'recent') renderWorkFeed();
+      if (tab === 'portal') renderPortal();
+      if (tab === 'explore') renderDetailers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.money = n => '$' + Number(n).toFixed(2);
+
+    window.updateQuote = function() {
+      const v = document.getElementById('vehicleType').value;
+      const p = document.getElementById('package').value;
+      const price = pricing[v]?.[p] ?? 149;
+      document.getElementById('quoteLabel').textContent = `${v} · ${p.replace(/^\w/, c => c.toUpperCase())} detail`;
+      document.getElementById('servicePrice').textContent = money(price);
+      document.getElementById('totalPrice').textContent = money(price + 2.99);
+    };
+
+    // ---------- Auth state ----------
+    async function refreshAuth() {
+      currentUser = await getCurrentUser();
+      currentProfile = currentUser ? await getProfile() : null;
+      const pill = document.getElementById('authPill');
+      const link = document.getElementById('authLink');
+      if (currentUser) {
+        pill.textContent = currentProfile?.display_name || currentUser.email || 'Signed in';
+        link.textContent = 'Account';
+        document.getElementById('portalBtn').hidden = false;
+      } else {
+        pill.textContent = 'Guest';
+        link.textContent = 'Sign in';
+        document.getElementById('portalBtn').hidden = true;
+      }
+    }
+
+    db.auth.onAuthStateChange(() => refreshAuth());
+
+    // ---------- Detailers ----------
+    async function loadDetailers() {
+      try {
+        detailers = await loadApprovedDetailers();
+        renderFilters();
+        renderDetailers();
+      } catch (e) {
+        document.getElementById('detailerGrid').innerHTML =
+          `<div class="empty">Could not load detailers. ${e.message}<br><span class="muted">Have you run the SQL schema yet?</span></div>`;
+      }
+    }
+
+    function renderFilters() {
+      const cats = ['All', ...Object.keys(pricing)];
+      document.getElementById('vehicleFilters').innerHTML = cats.map(c =>
+        `<button class="${c === activeFilter ? 'active' : ''}" onclick="setFilter('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    window.setFilter = function(c) {
+      activeFilter = c;
+      renderFilters();
+      renderDetailers();
+    };
+
+    function renderDetailers() {
+      const grid = document.getElementById('detailerGrid');
+      let list = detailers;
+      if (activeFilter !== 'All') {
+        list = list.filter(d => {
+          const menu = d.menu || [];
+          return menu.some(m => m.vehicle === activeFilter) || true; // show all until menu is rich
+        });
+      }
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">No detailers yet. Once you approve applications in Supabase they will appear here.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(d => `
+        <div class="card">
+          <div style="height:120px;background:linear-gradient(135deg,#1c3858,#2879e8);display:grid;place-items:center;color:white;font-size:32px">
+            ${d.business_photo_url ? `<img src="${d.business_photo_url}" style="width:100%;height:100%;object-fit:cover">` : '🚗'}
+          </div>
+          <div class="card-body">
+            <h3>${escapeHtml(d.business_name)}</h3>
+            <div class="muted">${escapeHtml(d.area_description || d.base_zip || '')}</div>
+            <div>
+              <span class="badge green">${Number(d.rating_avg || 0).toFixed(1)} ★</span>
+              <span class="muted"> · ${d.radius_miles || 25} mi radius</span>
+            </div>
+            <button class="btn" style="margin-top:auto" onclick="selectDetailer('${d.id}')">Book this detailer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.selectDetailer = function(id) {
+      selectedDetailer = detailers.find(d => d.id === id);
+      if (!selectedDetailer) return;
+      document.getElementById('selectedDetailerLabel').textContent =
+        `Selected: ${selectedDetailer.business_name}`;
+      document.getElementById('bookingSub').textContent =
+        `Booking with ${selectedDetailer.business_name}`;
+      go('booking');
+      updateQuote();
+    };
+
+    window.searchByZip = function() {
+      const zip = document.getElementById('zipSearch').value.trim();
+      if (!zip) return toast('Enter a ZIP code');
+      // Simple client filter for now
+      const filtered = detailers.filter(d =>
+        (d.base_zip || '').startsWith(zip.slice(0, 3)) ||
+        (d.area_description || '').toLowerCase().includes(zip.toLowerCase())
+      );
+      if (filtered.length) {
+        detailers = filtered;
+        renderDetailers();
+        toast(`Found ${filtered.length} detailer(s)`);
+      } else {
+        toast('No detailers matched that ZIP yet — showing all');
+        loadDetailers();
+      }
+    };
+
+    // ---------- Checkout ----------
+    window.startCheckout = async function() {
+      if (!currentUser) {
+        toast('Please sign in first');
+        window.location.href = 'account.html';
+        return;
+      }
+      if (!selectedDetailer) {
+        toast('Pick a detailer from Explore first');
+        go('explore');
+        return;
+      }
+      const vehicle = document.getElementById('vehicleType').value;
+      const pkg = document.getElementById('package').value;
+      const servicePrice = pricing[vehicle]?.[pkg] ?? 149;
+      const date = document.getElementById('appointmentDate').value;
+      const time = document.getElementById('appointmentTime').value;
+      const address = document.getElementById('serviceAddress').value.trim();
+      if (!date || !address) {
+        toast('Date and address are required');
+        return;
+      }
+      const appointment_start = new Date(`${date}T${time}:00`).toISOString();
+
+      const btn = document.getElementById('checkoutBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating checkout…';
+      try {
+        const result = await createCheckout({
+          detailer_id: selectedDetailer.id,
+          vehicle_type: vehicle,
+          vehicle_desc: document.getElementById('vehicleDesc').value || vehicle,
+          package: pkg,
+          service_price: servicePrice,
+          appointment_start,
+          service_address: address,
+          customer_notes: document.getElementById('customerNotes').value
+        });
+        // If you have Stripe publishable key, confirm payment here.
+        // For now we show success and the clientSecret for integration.
+        toast(`Booking ${result.publicId} created. Total ${money(result.totalAmount)}. Complete payment with Stripe.`);
+        console.log('clientSecret', result.clientSecret);
+        // Example Stripe confirm (uncomment when you have pk_ and Elements set up):
+        // const stripe = Stripe('pk_test_...');
+        // await stripe.confirmPayment({ clientSecret: result.clientSecret, confirmParams: { return_url: location.origin } });
+        go('portal');
+      } catch (e) {
+        toast(e.message || 'Checkout failed');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continue to payment';
+      }
+    };
+
+    // ---------- Work feed ----------
+    async function renderWorkFeed() {
+      const feed = document.getElementById('workFeed');
+      try {
+        const posts = await loadWorkFeed();
+        if (!posts.length) {
+          feed.innerHTML = `<div class="empty">No finished work published yet.</div>`;
+          return;
+        }
+        feed.innerHTML = posts.map(p => `
+          <article class="work-post">
+            <div class="work-top">
+              <div class="work-avatar">
+                ${p.detailers?.business_photo_url
+                  ? `<img src="${p.detailers.business_photo_url}" alt="">`
+                  : 'D'}
+              </div>
+              <div>
+                <strong>${escapeHtml(p.detailers?.business_name || 'Detailer')}</strong>
+                <div class="muted">${escapeHtml(p.vehicle_type || '')} · ${escapeHtml(p.service || '')}</div>
+              </div>
+            </div>
+            <div class="work-photos">
+              ${(p.photo_urls || []).map(u => `<img src="${u}" alt="Finished work">`).join('')}
+            </div>
+            ${p.caption ? `<div class="work-bottom"><p>${escapeHtml(p.caption)}</p></div>` : ''}
+          </article>
+        `).join('');
+      } catch (e) {
+        feed.innerHTML = `<div class="empty">Could not load feed. ${e.message}</div>`;
+      }
+    }
+
+    // ---------- Apply ----------
+    window.submitApply = async function(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        toast('Sign in first so we can link the application to your account');
+        window.location.href = 'account.html';
+        return;
+      }
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      payload.radius_miles = Number(payload.radius_miles) || 25;
+      document.getElementById('applyStatus').textContent = 'Submitting…';
+      try {
+        await submitApplication(payload);
+        document.getElementById('applyStatus').textContent = 'Application submitted! We’ll review it soon.';
+        e.target.reset();
+        toast('Application received');
+      } catch (err) {
+        document.getElementById('applyStatus').textContent = err.message;
+        toast(err.message);
+      }
+    };
+
+    // ---------- Portal ----------
+    async function renderPortal() {
+      if (!currentUser) {
+        document.getElementById('myBookings').innerHTML =
+          `<div class="empty">Please <a href="account.html">sign in</a> to view your portal.</div>`;
+        return;
+      }
+      document.getElementById('statRole').textContent = currentProfile?.role || 'customer';
+      const isDetailer = currentProfile?.role === 'detailer' || currentProfile?.role === 'admin';
+      document.getElementById('detailerTools').hidden = !isDetailer;
+
+      try {
+        const bookings = await loadMyBookings();
+        document.getElementById('statBookings').textContent = bookings.length;
+        document.getElementById('statPending').textContent =
+          bookings.filter(b => ['paid', 'confirmed', 'in_progress'].includes(b.status)).length;
+
+        if (!bookings.length) {
+          document.getElementById('myBookings').innerHTML = `<div class="empty">No bookings yet.</div>`;
+          return;
+        }
+        document.getElementById('myBookings').innerHTML = bookings.map(b => `
+          <div style="border-bottom:1px solid var(--line);padding:14px 0">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div>
+                <strong>${escapeHtml(b.public_id || b.id.slice(0,8))}</strong>
+                <span class="badge">${b.status}</span>
+                <div class="muted">${escapeHtml(b.vehicle_type)} · ${escapeHtml(b.package)} · ${money(b.total_amount)}</div>
+                <div class="muted">${new Date(b.appointment_start).toLocaleString()}</div>
+                <div class="muted">${escapeHtml(b.detailers?.business_name || '')}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:start;flex-wrap:wrap">
+                ${['paid','confirmed','in_progress'].includes(b.status) ? `
+                  <button class="btn secondary" onclick="doConfirm('${b.id}','customer')">Confirm complete</button>
+                ` : ''}
+                ${['paid','confirmed'].includes(b.status) ? `
+                  <button class="btn danger" onclick="doRefund('${b.id}')">Request refund</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('myBookings').innerHTML = `<div class="empty">${e.message}</div>`;
+      }
+    }
+
+    window.doConfirm = async function(bookingId, role) {
+      try {
+        const res = await confirmJob(bookingId, role);
+        toast(res.bothConfirmed ? 'Job marked completed' : 'Your confirmation saved');
+        renderPortal();
+      } catch (e) {
+        toast(e.message);
+      }
+    };
+
+    window.doRefund = async function(bookingId) {
+      if (!confirm('Request a refund for this booking?')) return;
+      try {
+        await requestRefund(bookingId, 'Customer requested');
+        toast('Refund submitted');
+        renderPortal();
+      } catch (e) {
+        toast(e.message);
+      }
+    };
+
+    window.startStripeOnboarding = async function() {
+      try {
+        const { url } = await startConnectOnboarding();
+        window.location.href = url;
+      } catch (e) {
+        toast(e.message);
+      }
+    };
+
+    window.publishFinishedWork = async function(e) {
+      e.preventDefault();
+      if (!currentProfile || currentProfile.role === 'customer') {
+        toast('Only approved detailers can publish');
+        return;
+      }
+      // Find the detailer row for this user
+      const mine = detailers.find(d => d.user_id === currentUser.id);
+      if (!mine) {
+        toast('Detailer profile not found');
+        return;
+      }
+      const files = [...document.getElementById('workPhotos').files];
+      if (files.length < 1 || files.length > 6) {
+        toast('Choose 1–6 photos');
+        return;
+      }
+      try {
+        toast('Uploading…');
+        const urls = await uploadWorkPhotos(files, mine.id);
+        await publishWorkPost({
+          detailerId: mine.id,
+          vehicle: 'Vehicle',
+          service: 'Detail',
+          caption: document.getElementById('workCaption').value,
+          photoUrls: urls
+        });
+        toast('Published to Recent Work');
+        document.getElementById('publishForm').reset();
+        document.getElementById('publishForm').hidden = true;
+        go('recent');
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---------- Init ----------
+    updateQuote();
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('appointmentDate').value = tomorrow.toISOString().slice(0, 10);
+    refreshAuth().then(loadDetailers);
+  </script>
+</body>
+</html>
