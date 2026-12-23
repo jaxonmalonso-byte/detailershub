@@ -858,7 +858,7 @@ async function showStripePayment(clientSecret, totalAmount, publicId) {
   `;
 
   // Replace with your real Stripe test publishable key
-  const stripe = Stripe('pk_test_YOUR_PUBLISHABLE_KEY_HERE');
+  const stripe = Stripe('pk_test_51Upuhh01hDgciMUA0YcGs2k8QT4f08v6FXbqJ7yDDGYpX55U45z3uEmjWGd4lQNP4QYLnjib8HTBY3yKg0DMeiCB008ylpgHKI');
   const elements = stripe.elements({ clientSecret });
   const paymentElement = elements.create('payment');
   paymentElement.mount('#payment-element');
